@@ -11,10 +11,12 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { fonts, radius, useColors } from '../theme';
 import { Label, Panel, useTopPad } from '../components/Panel';
+import BarbellLogo from '../components/BarbellLogo';
 import type { IconName } from '../components/Panel';
 
 type Slide = { image: ImageSourcePropType; title: string };
 
+// Put the six photos in assets/welcome/ as gym-1.jpg ... gym-6.jpg
 const SLIDES: Slide[] = [
   { image: require('../assets/welcome/gym-1.jpg'), title: 'Powerlifting' },
   { image: require('../assets/welcome/gym-2.jpg'), title: 'Hypertrophy' },
@@ -23,8 +25,10 @@ const SLIDES: Slide[] = [
   { image: require('../assets/welcome/gym-5.jpg'), title: 'Strength' },
   { image: require('../assets/welcome/gym-6.jpg'), title: 'Bodybuilding' },
 ];
-
-const PADDED_SLIDES = [SLIDES[SLIDES.length - 1], ...SLIDES, SLIDES[0]];
+const N = SLIDES.length;
+// Endless loop: a copy of the last photo goes first and a copy of the first goes last.
+// When the swipe lands on a copy we jump (with no animation) to the real photo, so it never rewinds.
+const PADDED = [SLIDES[N - 1], ...SLIDES, SLIDES[0]];
 
 const CHIPS: IconName[] = ['barbell', 'body', 'shield-checkmark'];
 const AUTO_MS = 4500;
@@ -35,48 +39,40 @@ export default function WelcomeScreen({ onStart }: { onStart: () => void }) {
   const top = useTopPad();
   const { width: W, height: H } = useWindowDimensions();
 
-  // Start at index 1 (the real first image) instead of the left clone
-  const start = useRef(1).current;
-  const [index, setIndex] = useState(0);
-  const indexRef = useRef(0);
-  indexRef.current = index;
+  const startReal = useRef(Math.floor(Math.random() * N)).current; // a different photo each launch
+  const [index, setIndex] = useState(startReal); // real photo number, for the dots
+  const indexRef = useRef(startReal);
+  const posRef = useRef(startReal + 1); // position inside PADDED
 
-  const scrollX = useRef(new Animated.Value(start * W)).current;
+  const scrollX = useRef(new Animated.Value((startReal + 1) * W)).current;
   const scroller = useRef<any>(null);
   const dragging = useRef(false);
   const placed = useRef(false);
   const [pagerH, setPagerH] = useState(0);
 
-  // Auto-play
   useEffect(() => {
     const id = setInterval(() => {
       if (dragging.current) return;
-      const currentScroll = indexRef.current + 1;
-      let next = currentScroll + 1;
-      if (next > PADDED_SLIDES.length - 1) next = PADDED_SLIDES.length - 1;
-      scroller.current?.scrollTo({ x: next * W, animated: true });
+      scroller.current?.scrollTo({ x: (posRef.current + 1) * W, animated: true });
     }, AUTO_MS);
     return () => clearInterval(id);
   }, [W]);
 
   const goTo = (i: number) => scroller.current?.scrollTo({ x: (i + 1) * W, animated: true });
 
-  const handleScroll = (e: any) => {
-    const x = e.nativeEvent.contentOffset.x;
-    let i = Math.round(x / W);
-
-    const realIndex = (i - 1 + SLIDES.length) % SLIDES.length;
-    if (realIndex !== indexRef.current) {
-      setIndex(realIndex);
-      indexRef.current = realIndex;
+  // Runs when a swipe or auto-advance finishes: jump off the copies onto the real photos.
+  const settle = (e: any) => {
+    let p = Math.round(e.nativeEvent.contentOffset.x / W);
+    if (p <= 0) {
+      p = N;
+      scroller.current?.scrollTo({ x: p * W, animated: false });
+    } else if (p >= N + 1) {
+      p = 1;
+      scroller.current?.scrollTo({ x: p * W, animated: false });
     }
-
-    // Seamless teleport logic
-    if (i === 0) {
-      scroller.current?.scrollTo({ x: SLIDES.length * W, animated: false });
-    } else if (i === PADDED_SLIDES.length - 1) {
-      scroller.current?.scrollTo({ x: 1 * W, animated: false });
-    }
+    posRef.current = p;
+    indexRef.current = p - 1;
+    setIndex(p - 1);
   };
 
   const cardH = Math.max(0, pagerH - 12);
@@ -84,8 +80,8 @@ export default function WelcomeScreen({ onStart }: { onStart: () => void }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      {/* Backgrounds (also padded for the loop) */}
-      {PADDED_SLIDES.map((s, i) => (
+      {/* blurred background: the same photo as the card, fading along with the swipe */}
+      {PADDED.map((s, i) => (
         <Animated.Image
           key={i}
           source={s.image}
@@ -107,10 +103,14 @@ export default function WelcomeScreen({ onStart }: { onStart: () => void }) {
       ))}
 
       <View style={{ flex: 1, paddingTop: top, paddingBottom: 24 }}>
+        {/* brand */}
         <View style={{ paddingHorizontal: 18 }}>
           <View
             style={{
               alignSelf: 'flex-start',
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 12,
               paddingVertical: 10,
               paddingHorizontal: 16,
               borderRadius: 16,
@@ -119,13 +119,17 @@ export default function WelcomeScreen({ onStart }: { onStart: () => void }) {
               backgroundColor: 'rgba(0,0,0,0.25)',
             }}
           >
-            <Text style={{ color: c.accent, fontFamily: fonts.display, fontSize: 20, letterSpacing: 4 }}>CORTEX</Text>
-            <Text style={{ color: c.muted, fontFamily: fonts.bodySemi, fontSize: 10, letterSpacing: 3, marginTop: 2 }}>
-              SYSTEMS TECHNOLOGIES
-            </Text>
+            <BarbellLogo width={46} fill="transparent" />
+            <View>
+              <Text style={{ color: c.accent, fontFamily: fonts.display, fontSize: 20, letterSpacing: 4 }}>CORTEX</Text>
+              <Text style={{ color: c.muted, fontFamily: fonts.bodySemi, fontSize: 10, letterSpacing: 3, marginTop: 2 }}>
+                SYSTEMS TECHNOLOGIES
+              </Text>
+            </View>
           </View>
         </View>
 
+        {/* photo cards */}
         <View style={{ flex: 1, marginTop: 14 }} onLayout={(e) => setPagerH(e.nativeEvent.layout.height)}>
           {pagerH > 0 && (
             <Animated.ScrollView
@@ -138,7 +142,7 @@ export default function WelcomeScreen({ onStart }: { onStart: () => void }) {
               onLayout={() => {
                 if (placed.current) return;
                 placed.current = true;
-                scroller.current?.scrollTo({ x: start * W, animated: false });
+                scroller.current?.scrollTo({ x: posRef.current * W, animated: false });
               }}
               onScrollBeginDrag={() => {
                 dragging.current = true;
@@ -146,12 +150,20 @@ export default function WelcomeScreen({ onStart }: { onStart: () => void }) {
               onScrollEndDrag={() => {
                 dragging.current = false;
               }}
+              onMomentumScrollEnd={settle}
               onScroll={Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], {
                 useNativeDriver: true,
-                listener: handleScroll,
+                listener: (e: any) => {
+                  const p = Math.round(e.nativeEvent.contentOffset.x / W);
+                  const real = (((p - 1) % N) + N) % N;
+                  if (real !== indexRef.current) {
+                    indexRef.current = real;
+                    setIndex(real);
+                  }
+                },
               })}
             >
-              {PADDED_SLIDES.map((s, i) => (
+              {PADDED.map((s, i) => (
                 <View key={i} style={{ width: W, height: pagerH, alignItems: 'center', justifyContent: 'center' }}>
                   <View
                     style={{
@@ -198,6 +210,7 @@ export default function WelcomeScreen({ onStart }: { onStart: () => void }) {
           )}
         </View>
 
+        {/* dots */}
         <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, marginVertical: 12 }}>
           {SLIDES.map((_, i) => (
             <Pressable key={i} onPress={() => goTo(i)} hitSlop={8}>

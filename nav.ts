@@ -1,4 +1,5 @@
 export type Route =
+  | { name: 'intro' }
   | { name: 'welcome' }
   | { name: 'home' }
   | { name: 'workouts' }

@@ -17,8 +17,8 @@ export type ThemeDef = {
   orange: string;
 };
 
-// Gotham themes share one dark base and only change the accent color.
-const GOTHAM = {
+// Dark themes share one base and only change the accent color.
+const DARK = {
   dark: true,
   bg: '#06080C',
   panel: '#0D1118',
@@ -34,9 +34,9 @@ const GOTHAM = {
 };
 
 export const THEMES = {
-  gold: { ...GOTHAM, name: 'Tactical Gold', accent: '#FFD700' },
-  cyan: { ...GOTHAM, name: 'Cyber Cyan', accent: '#00F0FF' },
-  red: { ...GOTHAM, name: 'Arkham Red', accent: '#FF2E55' },
+  gold: { ...DARK, name: 'Tactical Gold', accent: '#FFD700' },
+  cyan: { ...DARK, name: 'Cyber Cyan', accent: '#00F0FF' },
+  red: { ...DARK, name: 'Crimson Red', accent: '#FF2E55' },
   // Bordo #6C151E, Green #0F3D3A, Cream #F5DABF
   bordo: {
     name: 'Bordo & Green',
@@ -138,4 +138,3 @@ export const radius = { card: 18, pill: 999, small: 10 };
 /** Makes a font size 3% larger. Change 1.03 to adjust. */
 export const bump = (n: number) => n * 1.03;
 
-export const AGENT = { first: 'Bruce', full: 'Bruce Wayne' };

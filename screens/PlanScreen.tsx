@@ -199,7 +199,7 @@ export default function PlanScreen({ nav }: { nav: Nav }) {
         <Text style={{ color: c.muted, fontSize: 12, lineHeight: 18 }}>
           Starting weights are about 75% of your max (or the untrained standard for your bodyweight if you have not
           tested one). Add weight when you finish every rep. The standards come from adult-men tables, one-rep-max
-          values by bodyweight. They are a guide, not a rule, so go by how your form holds up.
+          values by bodyweight. They are a guide, not a rule, so go by how your form holds up. This is general fitness information, not medical advice, so check with a doctor before starting a new training program.
         </Text>
       </ScrollView>
     </View>

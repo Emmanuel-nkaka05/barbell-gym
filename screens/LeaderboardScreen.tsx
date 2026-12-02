@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { fonts, mono, radius, useColors } from '../theme';
 import { Button, Header, Label, Panel } from '../components/Panel';
@@ -11,6 +11,7 @@ import { fetchBoard } from '../lib/cloud';
 import { WEIGHT_CLASSES } from '../lib/leaderboard';
 import { fmtWeight } from '../lib/units';
 import { LEVEL_LABEL, LevelKey } from '../data/standards';
+import { SUPPORT_EMAIL } from '../lib/legal';
 import type { Nav } from '../nav';
 
 const TABS = [
@@ -200,6 +201,20 @@ export default function LeaderboardScreen({ nav }: { nav: Nav }) {
                       </Text>
                     )}
                   </View>
+                  {!mine && (
+                    <Pressable
+                      hitSlop={10}
+                      onPress={() =>
+                        Linking.openURL(
+                          `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Report leaderboard user')}&body=${encodeURIComponent(
+                            `User ID: ${r.personalId}\nReason: `
+                          )}`
+                        ).catch(() => {})
+                      }
+                    >
+                      <Ionicons name="flag-outline" size={16} color={c.muted} />
+                    </Pressable>
+                  )}
                 </Panel>
               );
             })}

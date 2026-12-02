@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { fonts, radius, useColors } from '../theme';
 import { Button, Header, Label, Panel } from '../components/Panel';
 import { useStore } from '../store';
 import { useCloud } from '../lib/CloudContext';
+import { PRIVACY_URL, TERMS_URL } from '../lib/legal';
 import type { Nav } from '../nav';
 
 export default function AuthScreen({ nav }: { nav: Nav }) {
@@ -27,8 +28,8 @@ export default function AuthScreen({ nav }: { nav: Nav }) {
       setErr('Enter a display name.');
       return;
     }
-    if (!email.trim() || pw.length < 6) {
-      setErr('Enter your email and a password with at least 6 characters.');
+    if (!email.trim() || pw.length < 8) {
+      setErr('Enter your email and a password with at least 8 characters.');
       return;
     }
     const e = mode === 'up' ? await cloud.signUp(email, pw, name.trim()) : await cloud.signIn(email, pw);
@@ -101,7 +102,7 @@ export default function AuthScreen({ nav }: { nav: Nav }) {
           <TextInput
             value={pw}
             onChangeText={setPw}
-            placeholder="At least 6 characters"
+            placeholder="At least 8 characters"
             placeholderTextColor={c.muted}
             secureTextEntry
             autoCapitalize="none"
@@ -132,6 +133,18 @@ export default function AuthScreen({ nav }: { nav: Nav }) {
               Google sign-in appears here once the app is running as a development build with Google set up.
             </Text>
           ))}
+
+        <Text style={{ color: c.muted, fontSize: 12, lineHeight: 18, textAlign: 'center' }}>
+          By continuing you agree to the{' '}
+          <Text style={{ color: c.accent }} onPress={() => Linking.openURL(TERMS_URL).catch(() => {})}>
+            Terms of use
+          </Text>{' '}
+          and the{' '}
+          <Text style={{ color: c.accent }} onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})}>
+            Privacy policy
+          </Text>
+          .
+        </Text>
 
         <Pressable
           onPress={() => {

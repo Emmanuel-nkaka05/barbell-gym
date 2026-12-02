@@ -5,6 +5,7 @@ import { Colors, fonts, mono, radius, useColors } from '../theme';
 import { Label, Panel, useTopPad } from '../components/Panel';
 import { Avatar } from '../components/Avatar';
 import Gauge from '../components/Gauge';
+import BarbellLogo from '../components/BarbellLogo';
 import DeloadCard from '../components/DeloadCard';
 import ThemeSheet from '../components/ThemeSheet';
 import { useStore } from '../store';
@@ -16,7 +17,6 @@ import { dayKey, streaks, todayKey, workoutDays } from '../lib/dates';
 import { kgToUnit } from '../lib/units';
 import { programFit } from '../lib/equipment';
 import type { Nav } from '../nav';
-import WeeklyRecap from '../components/WeeklyRecap';
 
 const WEEK_GOAL = 4; // workouts per week the missions gauge counts toward
 const LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -176,7 +176,7 @@ export default function HomeScreen({ nav }: { nav: Nav }) {
         <Pressable onPress={() => nav.go({ name: 'detail', programId: next.id })}>
           <Panel style={s.protocol}>
             <View style={s.thumb}>
-              <Ionicons name="barbell" size={32} color={c.accent} />
+              <BarbellLogo width={50} />
             </View>
             <View style={{ flex: 1 }}>
               <Label numberOfLines={1}>{next.level}</Label>
@@ -193,30 +193,39 @@ export default function HomeScreen({ nav }: { nav: Nav }) {
           </Panel>
         </Pressable>
 
-  {/* tactical stats */}
-<View style={s.sectionRow}>
-  <Text style={s.section}>Tactical stats</Text>
-</View>
-<View style={{ flexDirection: 'row', gap: 12 }}>
-  <Panel style={[s.card, { flex: 1 }]}>
-    <View style={s.cardHead}>
-      <Label style={{ color: c.muted }}>Top lift</Label>
-      <Ionicons name="trophy" size={16} color={c.cyan} />
-    </View>
-    <Text style={s.big}>
-      {m.top ? Math.round(kgToUnit(m.top.best.e1rm, unit)) : '--'}
-      <Text style={s.unit}> {unit}</Text>
-    </Text>
-    <Text style={s.unit} numberOfLines={1}>
-      {topEx ? `${topEx.name}, est. 1RM` : 'Log a lift to track'}
-    </Text>
-  </Panel>
-  <Pressable style={{ flex: 1 }} onPress={() => nav.go({ name: 'calendar' })}>
-    <Panel style={[s.card, { flex: 1 }]}>
-      {/* ... streak code ... */}
-    </Panel>
-  </Pressable>
-</View>
+        {/* tactical stats */}
+        <View style={s.sectionRow}>
+          <Text style={s.section}>Tactical stats</Text>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          <Panel style={[s.card, { flex: 1 }]}>
+            <View style={s.cardHead}>
+              <Label style={{ color: c.muted }}>Top lift</Label>
+              <Ionicons name="trophy" size={16} color={c.cyan} />
+            </View>
+            <Text style={s.big}>
+              {m.top ? Math.round(kgToUnit(m.top.best.e1rm, unit)) : '--'}
+              <Text style={s.unit}> {unit}</Text>
+            </Text>
+            <Text style={s.unit} numberOfLines={1}>
+              {topEx ? `${topEx.name}, est. 1RM` : 'Log a lift to track'}
+            </Text>
+          </Panel>
+          <Pressable style={{ flex: 1 }} onPress={() => nav.go({ name: 'calendar' })}>
+            <Panel style={[s.card, { flex: 1 }]}>
+              <View style={s.cardHead}>
+                <Label style={{ color: c.muted }}>Streak</Label>
+                <Ionicons name="calendar" size={16} color={c.accent} />
+              </View>
+              <Text style={s.big}>
+                {streak}
+                <Text style={s.unit}> {streak === 1 ? 'day' : 'days'}</Text>
+              </Text>
+              <Text style={s.unit}>tap for calendar</Text>
+              <Text style={s.unit}>{st.graceLeft} grace {st.graceLeft === 1 ? 'day' : 'days'} left</Text>
+            </Panel>
+          </Pressable>
+        </View>
 
         <Pressable onPress={() => nav.go({ name: 'plan' })}>
           <Panel style={s.protocol}>

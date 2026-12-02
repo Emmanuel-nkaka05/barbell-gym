@@ -13,6 +13,7 @@ import { ColorsContext, makeColors } from './theme';
 import { AppProvider, useLoaded, useNotifs, useProfile, useTheme } from './store';
 import type { Nav, Route } from './nav';
 import TabBar from './components/TabBar';
+import IntroScreen from './screens/IntroScreen';
 import WelcomeScreen from './screens/WelcomeScreen';
 import HomeScreen from './screens/HomeScreen';
 import WorkoutsScreen from './screens/WorkoutsScreen';
@@ -87,7 +88,7 @@ const TAB_ROUTES: Route['name'][] = ['home', 'discover', 'workouts', 'history', 
 function Navigator() {
   const { profile } = useProfile();
   // the welcome screen opens every time the app starts fresh
-  const [stack, setStack] = useState<Route[]>([{ name: 'welcome' }]);
+  const [stack, setStack] = useState<Route[]>([{ name: 'intro' }]);
   const guard = useRef<(() => boolean) | null>(null);
 
   const nav = useMemo<Nav>(
@@ -118,6 +119,9 @@ function Navigator() {
 
   let screen: React.ReactNode;
   switch (route.name) {
+    case 'intro':
+      screen = <IntroScreen onDone={() => nav.tab({ name: 'welcome' })} />;
+      break;
     case 'welcome':
       screen = (
         <WelcomeScreen

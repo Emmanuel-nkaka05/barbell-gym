@@ -29,6 +29,8 @@ type Cloud = {
   rename: (name: string) => void;
   /** removes the profile photo on this phone and from the account */
   removePhoto: () => Promise<void>;
+  /** permanently deletes the account; pass the password for email accounts. Returns an error message or null. */
+  deleteAccount: (password?: string) => Promise<string | null>;
 };
 
 const CloudContext = createContext<Cloud | null>(null);
@@ -274,6 +276,19 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
           await cloud.savePhoto(user.uid, '');
           setUser((u) => (u ? { ...u, photo: '' } : u));
         } catch {}
+      },
+      deleteAccount: async (password) => {
+        if (!user) return 'Sign in first.';
+        try {
+          await cloud.deleteAccountNow(password);
+          AsyncStorage.removeItem(CACHE_KEY).catch(() => {});
+          setPhoto(null);
+          updateProfile({ registered: false, personalId: '', avatar: 'person' });
+          setUser(null);
+          return null;
+        } catch (e) {
+          return cloud.friendlyError(e);
+        }
       },
     }),
     [ready, busy, error, user, profile, sessions]

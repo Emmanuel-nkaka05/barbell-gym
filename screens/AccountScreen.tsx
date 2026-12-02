@@ -253,7 +253,7 @@ export default function AccountScreen({ nav, setup }: { nav: Nav; setup?: boolea
           </Text>
         </Panel>
 
-        <Button title={setup ? 'Enter the Batcave' : 'Save changes'} icon="checkmark" onPress={save} />
+        <Button title={setup ? 'Start training' : 'Save changes'} icon="checkmark" onPress={save} />
       </ScrollView>
     </View>
   );

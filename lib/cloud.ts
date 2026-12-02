@@ -1,5 +1,8 @@
 import {
+  EmailAuthProvider,
   createUserWithEmailAndPassword,
+  deleteUser,
+  reauthenticateWithCredential,
   signInWithEmailAndPassword,
   signOut as fbSignOut,
 } from 'firebase/auth';
@@ -22,7 +25,7 @@ import {
 } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import { hasAnyLift } from './leaderboard';
-import { googleSignOut } from './googleSignIn';
+import { googleSignOut, reauthWithGoogle } from './googleSignIn';
 
 export type CloudUser = {
   uid: string;
@@ -53,6 +56,8 @@ export function friendlyError(e: any): string {
       return 'No internet connection. Check your network and try again.';
     case 'auth/account-exists-with-different-credential':
       return 'This email already has an account with a password. Sign in with your email and password instead.';
+    case 'auth/requires-recent-login':
+      return 'For your security, please sign in again and then delete your account.';
     case 'DEVELOPER_ERROR':
       return 'Google sign-in is not set up correctly. Check the SHA-1 key and Web client ID in Firebase, then rebuild.';
     case 'permission-denied':
@@ -186,4 +191,28 @@ export async function adminStats() {
   });
 
   return { total, active24h: day, active7d: week, onBoard, recent };
+}
+
+/**
+ * Permanently deletes the account: confirms the person's identity first, then removes the leaderboard
+ * entry, the user document and finally the sign-in itself. Workout data lives only on the phone.
+ */
+export async function deleteAccountNow(password?: string) {
+  const user = auth.currentUser;
+  if (!user) throw new Error('Sign in first.');
+  const uid = user.uid;
+  const providers = user.providerData.map((p) => p.providerId);
+
+  if (providers.includes('password') && password) {
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email ?? '', password));
+  } else if (providers.includes('google.com')) {
+    await reauthWithGoogle();
+  } else {
+    throw { code: 'auth/wrong-password' };
+  }
+
+  await deleteDoc(doc(db, 'leaderboard', uid)).catch(() => {});
+  await deleteDoc(doc(db, 'users', uid));
+  await deleteUser(user);
+  await googleSignOut();
 }

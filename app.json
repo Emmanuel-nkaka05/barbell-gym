@@ -1,19 +1,18 @@
 {
   "expo": {
-    "name": "ARKHAM GYM",
+    "name": "CORTEX GYM",
     "slug": "barbell-gym",
     "version": "2.5.1",
     "orientation": "portrait",
-    "icon": "./assets/icon.jpg",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#6C151E",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
@@ -32,7 +31,7 @@
       "expo-font",
       "@react-native-google-signin/google-signin",
       "expo-notifications",
-      "expo-audio",
+      ["expo-audio", { "microphonePermission": false }],
       "expo-asset"
     ]
   }

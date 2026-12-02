@@ -1,5 +1,5 @@
 import { NativeModules, TurboModuleRegistry } from 'react-native';
-import { GoogleAuthProvider, signInWithCredential } from 'firebase/auth';
+import { GoogleAuthProvider, reauthenticateWithCredential, signInWithCredential } from 'firebase/auth';
 import { auth } from './firebase';
 import { googleWebClientId } from './firebaseConfig';
 
@@ -65,4 +65,27 @@ export async function googleSignOut() {
   try {
     await loadModule()?.GoogleSignin?.signOut?.();
   } catch {}
+}
+
+/** Asks the person to confirm with Google again (Firebase requires a recent sign-in to delete an account). */
+export async function reauthWithGoogle(): Promise<void> {
+  const mod = loadModule();
+  if (!mod || !hasClientId()) throw new Error('Google sign-in needs the development build and a Web client ID.');
+  const { GoogleSignin, statusCodes } = mod;
+  GoogleSignin.configure({ webClientId: googleWebClientId });
+  await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+
+  let res: any;
+  try {
+    res = await GoogleSignin.signIn();
+  } catch (e: any) {
+    if (e?.code === statusCodes?.SIGN_IN_CANCELLED) throw new Error('Cancelled. Your account was not deleted.');
+    throw e;
+  }
+  if (res?.type === 'cancelled') throw new Error('Cancelled. Your account was not deleted.');
+  const idToken = res?.data?.idToken ?? res?.idToken;
+  if (!idToken) throw new Error('Google did not return a sign-in token. Please try again.');
+  const user = auth.currentUser;
+  if (!user) throw new Error('Sign in first.');
+  await reauthenticateWithCredential(user, GoogleAuthProvider.credential(idToken));
 }

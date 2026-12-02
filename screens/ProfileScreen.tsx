@@ -1,11 +1,13 @@
-import React from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Alert, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AccentKey, THEMES, fonts, mono, radius, useColors } from '../theme';
 import { Button, Header, Label, Panel } from '../components/Panel';
 import { useStore } from '../store';
 import { Avatar } from '../components/Avatar';
 import QuoteNotificationCard from '../components/QuoteNotificationCard';
+import DeleteAccountSheet from '../components/DeleteAccountSheet';
+import { PRIVACY_URL, SUPPORT_EMAIL, TERMS_URL } from '../lib/legal';
 import { useCloud } from '../lib/CloudContext';
 import { authPersists } from '../lib/firebase';
 import { fmtWeight } from '../lib/units';
@@ -15,6 +17,7 @@ export default function ProfileScreen({ nav }: { nav: Nav }) {
   const c = useColors();
   const { accent, setAccent, profile, unit, resetAll } = useStore();
   const cloud = useCloud();
+  const [delOpen, setDelOpen] = useState(false);
 
   const confirmReset = () =>
     Alert.alert('Erase workout data?', 'This deletes every logged session and custom workout on this phone. Your profile stays.', [
@@ -123,8 +126,25 @@ export default function ProfileScreen({ nav }: { nav: Nav }) {
           Calories are an estimate based on workout time and bodyweight, not a measurement.
         </Text>
 
+        <Label style={{ marginTop: 6 }}>Legal and support</Label>
+        <Panel style={{ gap: 14 }}>
+          {[
+            { t: 'Privacy policy', u: PRIVACY_URL },
+            { t: 'Terms of use', u: TERMS_URL },
+            { t: 'Contact support', u: `mailto:${SUPPORT_EMAIL}` },
+          ].map((l) => (
+            <Pressable key={l.t} onPress={() => Linking.openURL(l.u).catch(() => {})}>
+              <Text style={{ color: c.accent, fontFamily: fonts.bodySemi, fontSize: 14 }}>{l.t}</Text>
+            </Pressable>
+          ))}
+        </Panel>
+
         <Button title="Erase workout data" icon="trash" variant="ghost" onPress={confirmReset} />
+        {cloud.user && (
+          <Button title="Delete my account" icon="warning" variant="ghost" onPress={() => setDelOpen(true)} />
+        )}
       </ScrollView>
+      <DeleteAccountSheet visible={delOpen} onClose={() => setDelOpen(false)} />
     </View>
   );
 }
